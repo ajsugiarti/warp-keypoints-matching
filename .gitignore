@@ -1,0 +1,7 @@
+__pycache__/
+experiments/
+*.png
+log.txt
+*.pkl
+*2.py
+
