@@ -2,3 +2,6 @@ The puppet warping is a rigid deformation technique which is based on Delaunay t
 On the other hand, keypoints matching has been used to provide homography transformation matrix for aligning images of the same object taken from different point of view.
 
 The idea in this work is a combination between puppet warping and keypoints matching. To align images of object from different POV, puppet warping is used to warp the object instead of homography. The control points and their corresponding shift or new positions needed by the puppet warping are provided by the keypoints matching.
+
+# Acknowledgement
+Part of this code is based on [Image Matching web UI](https://github.com/Vincentqyw/image-matching-webui/tree/main). This work also uses the [puppet-warp](https://github.com/mikecokina/puppet-warp) package.
