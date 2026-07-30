@@ -18,6 +18,9 @@ which has been modified by removing the "yield" funtion. This is to prevent
 the run_matching funciton becoming a function generator, which is useful for the 
 original IMCUI UI but not in our application.
 
+The configuration file "imcui_cfg.yaml" is taken from imcui.config, see app.yaml
+in env\Lib\site-packages\imcui\config
+
 image0 --> serve as reference, to provide control points with new position
             information for the rigid deformation (the puppet warping).
 image1 --> to be transformed to match image0.
@@ -69,6 +72,7 @@ from pwarp.core.precompute import arap_precompute
 
 from run_match_imcui import run_matching
 
+# Define experiment mode
 tag = "ORI"
 if tag == "KPTS_RAW":
     KPTS0_KEY = "mkeypoints0_orig"
@@ -89,22 +93,28 @@ match_setting_max_keypoints = 1000
 detect_keypoints_threshold = 0.015
 matcher_list = "disk+lightglue"
 
-
-maindir = '../'
-
+# load config for image matching to lookup matcher zoo
 config_path = "imcui_cfg.yaml"
 cfg = load_config(config_path)
 matcher_zoo = get_matcher_zoo(cfg["matcher_zoo"])
 
-psrc = "pos4_141031_0/03212.png"
 
-p_image0 = os.path.join(maindir,"original/pos4_141031_0/03173.png")
-p_image1 = os.path.join(maindir,"original",psrc)  #would be transformed to match image0
+# load images
+load_dir = '../original'
+
+f_image0 = "pos4_141031_0/03173.png" # reference image
+f_image1 = "pos4_141031_0/03212.png" # would be transformed to match image0
+
+p_image0 = os.path.join(load_dir,f_image0)
+p_image1 = os.path.join(load_dir,f_image1)  
  
 input_image0 = cv2.cvtColor(cv2.imread(p_image0), cv2.COLOR_BGR2RGB)
 input_image1 = cv2.cvtColor(cv2.imread(p_image1), cv2.COLOR_BGR2RGB)
 
-
+# make save directory
+savedir = '../puppet_warped/lung_exp'
+if not os.path.isdir(savedir):
+    os.makedirs(savedir)
 
 # Look for matching points using disk + lightglue
 outputs = run_matching(input_image0, input_image1, match_setting_threshold, match_setting_max_keypoints, 
@@ -268,11 +278,11 @@ ax[2].set_title('Original image1')
 ax[1].set_title('Transformed image1')
 ax[0].set_title('Image0')
 
-cv2.imwrite(os.path.join(maindir,"puppet_warped",psrc), cv2.cvtColor(image_t, cv2.COLOR_RGB2BGR))
-cv2.imwrite(os.path.join(maindir,"puppet_warped",os.path.splitext(psrc)[0],'ransac.png'), cv2.cvtColor(output_matches_ransac, cv2.COLOR_RGB2BGR))
-cv2.imwrite(os.path.join(maindir,"puppet_warped",os.path.splitext(psrc)[0],'homography.png'), cv2.cvtColor(output_wrapped, cv2.COLOR_RGB2BGR))
-cv2.imwrite(os.path.join(maindir,"puppet_warped",os.path.splitext(psrc)[0],'raw2.png'), cv2.cvtColor(outputs[0], cv2.COLOR_RGB2BGR))
+cv2.imwrite(os.path.join(savedir,f_image1), cv2.cvtColor(image_t, cv2.COLOR_RGB2BGR))
+cv2.imwrite(os.path.join(savedir,os.path.splitext(f_image1)[0],'ransac.png'), cv2.cvtColor(output_matches_ransac, cv2.COLOR_RGB2BGR))
+cv2.imwrite(os.path.join(savedir,os.path.splitext(f_image1)[0],'homography.png'), cv2.cvtColor(output_wrapped, cv2.COLOR_RGB2BGR))
+cv2.imwrite(os.path.join(savedir,os.path.splitext(f_image1)[0],'raw.png'), cv2.cvtColor(outputs[0], cv2.COLOR_RGB2BGR))
 
 pred['ctrl_pts'] = control_pts
 pred['new_vertices'] = new_r1
-# np.savez(os.path.join(maindir,'puppet_warped',os.path.splitext(psrc)[0],'match_pred.npz'),**pred)
+np.savez(os.path.join(savedir,os.path.splitext(f_image1)[0],'match_pred.npz'),**pred)
