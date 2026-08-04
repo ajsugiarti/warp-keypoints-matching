@@ -39,28 +39,34 @@ MMKPTS1_KEY = "mmkeypoints1_orig"
 CONFID_KEY = "mmconf"
 
 # use RANSAC confidence level to select control points
-CONFIDENCE_LEVEL = 0.9
+CONFIDENCE_LEVEL = 0.6
 
+_MATCHER = 'raco+lightglue'
+  
+    
+def match_warp(input_image0, # reference
+               input_image1, # to be warped
+               matcher='disk+lightglue',
+               return_homography:bool=False):
+    """
 
-def match_warp(file_info: pd.Series,
-               matcher='disk+lightglue'):
-    # Extract file location and save directory
-    load_dir = file_info['load_dir']
-    f_image0 = file_info['f_image0']
-    f_image1 = file_info['f_image1']
-    savedir = file_info['savedir']
+    Parameters
+    ----------
+    input_image0 : Numpy array of image (H,W,C). Reference for keypoints matching.           
+    input_image1 : Numpy array of image (H,W,C). To be warped according to input_image0.
+    matcher : str, optional
+        Model used for keypoints matching. The default is 'disk+lightglue'. 
+        See imcui_cfg.yaml for other available matchers.
+    return_homography: bool. If true, also return the input_image1 which is warped
+                        using homography by run_matching instead of puppet warp.
     
-    savedir = os.path.join(savedir,matcher)
-    
-    if not os.path.isdir(savedir):
-        os.makedirs(savedir)
-    
-    # Load images
-    p_image0 = os.path.join(load_dir,f_image0)
-    p_image1 = os.path.join(load_dir,f_image1)  
-     
-    input_image0 = cv2.cvtColor(cv2.imread(p_image0), cv2.COLOR_BGR2RGB)
-    input_image1 = cv2.cvtColor(cv2.imread(p_image1), cv2.COLOR_BGR2RGB)
+    Returns
+    -------
+    image_t : Numpy array of image (H,W,C). input_image1 which has been puppet-warped.
+    pred : Predicted matched keypoints from run_matching with added control points and vertices.
+    image_h : Numpy array of image (H,W,C). input_image1 which has been warped using homography.
+                Only if return_homography = True
+    """
     
     h,w,_ = input_image0.shape
         
@@ -126,36 +132,83 @@ def match_warp(file_info: pd.Series,
         faces_dst=f1,
     )
     
-    fp = os.path.join(savedir,f_image1)
-    print(fp)
-    cv2.imwrite(fp, cv2.cvtColor(image_t, cv2.COLOR_RGB2BGR))
+    # save keypoints and filename of reference frame
     pred['ctrl_pts'] = control_pts
     pred['new_vertices'] = new_r1
-    # np.savez(os.path.join(savedir,'{}_match_pred.npz'.format(os.path.splitext(f_image1)[0])),**pred)
     
-    return
+    if return_homography:
+        image_h = outputs[-1]
+        return image_t, pred, image_h
+    else:
+        return image_t, pred
+
+def match_image_list(file_info: pd.Series,
+               matcher='disk+lightglue'):
+    # Extract file location and save directory
+    load_dir = file_info['load_dir']
+    d_image0 = file_info['d_image0']
+    f_image0 = file_info['f_image0']
+    d_image1 = file_info['d_image1']
+    f_image1 = file_info['f_image1']
+    savedir = file_info['savedir'].format(matcher)
+    
+    savedir = os.path.join(savedir,d_image1)
+    
+    if not os.path.isdir(savedir):
+        os.makedirs(savedir)
+    
+    # Load images
+    p_image0 = os.path.join(load_dir,d_image0,f_image0)
+    p_image1 = os.path.join(load_dir,d_image1,f_image1)  
+     
+    input_image0 = cv2.cvtColor(cv2.imread(p_image0), cv2.COLOR_BGR2RGB)
+    input_image1 = cv2.cvtColor(cv2.imread(p_image1), cv2.COLOR_BGR2RGB)
+    
+    puppetw_image,match_pred,homow_image = match_warp(input_image0,input_image1,
+                                                       matcher=matcher,
+                                                       return_homography=True)
+    
+    savename = os.path.splitext(f_image1)[0]
+        
+    # save puppet-warped image
+    cv2.imwrite(os.path.join(savedir,'{}_puppet.png'.format(savename)), cv2.cvtColor(puppetw_image, cv2.COLOR_RGB2BGR))
+    
+    # save image warped with homography
+    cv2.imwrite(os.path.join(savedir,'{}_homography.png'.format(savename)), cv2.cvtColor(homow_image, cv2.COLOR_RGB2BGR))
+    
+    # save keypoints and filename of reference frame
+    match_pred['reference_frame'] = os.path.join(d_image0,f_image0)
+    np.savez(os.path.join(savedir,'{}_match_pred.npz'.format(savename)),**match_pred)
+
 
 def main():
+    """
+    Have been used for the following matchers:
+         - disk+lightglue
+         - ripe(+mnn)
+         - rdd(sparse)  
+         - raco+lightglue
+    Other matchers --> imcui_cfg.yaml
+    """
     df = pd.read_csv(_FILE_LIST_F, keep_default_na=False)
     length = df.shape[0]
     
-    _MATCHER = 'disk+lightglue'
     
     for i in range(length):
         ser = df.loc[i]
-        match_warp(ser,_MATCHER)
+        match_image_list(ser,_MATCHER)
     return
 
 def smoke_test():
     """
     A test only for one line from the excel file list to make sure the code is running.
+
     """
-    _MATCHER = 'disk+lightglue'
     
     df = pd.read_csv(_FILE_LIST_F)
 
-    ser = df.loc[0]
-    match_warp(ser,_MATCHER)
+    ser = df.loc[17]
+    match_image_list(ser,_MATCHER)
     return
     
 if __name__ == '__main__':

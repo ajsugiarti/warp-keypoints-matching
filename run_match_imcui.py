@@ -14,12 +14,14 @@ from itertools import combinations
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple, Union
 from datasets import load_dataset
+import spaces
 
 import cv2
 import gradio as gr
 import matplotlib.pyplot as plt
 import numpy as np
 import poselib
+import torch
 from PIL import Image
 
 from imcui.hloc import (
@@ -60,6 +62,7 @@ model_cache = ModelCache()
 
 
 
+@spaces.GPU(duration=35)
 def run_matching(
     image0: np.ndarray,
     image1: np.ndarray,
@@ -159,7 +162,7 @@ def run_matching(
     #     output_keypoints, output_matches_raw, output_matches_ransac, match_conf, {}, {}
     # )
 
-    if model["dense"]:
+    if model["standalone"]:
         if not match_conf["preprocessing"].get("force_resize", False):
             match_conf["preprocessing"]["force_resize"] = force_resize
         else:
@@ -173,6 +176,8 @@ def run_matching(
             matcher, image0, image1, match_conf["preprocessing"], device=DEVICE
         )
         del matcher
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
         extract_conf = None
     else:
         extract_conf = model["feature"]
@@ -209,6 +214,8 @@ def run_matching(
         )
         pred = match_features.match_images(matcher, pred0, pred1)
         del extractor
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
     # gr.Info(
     #     f"Matching images done using: {time.time()-t1:.3f}s",
     # )
@@ -318,8 +325,9 @@ def run_matching(
         output_wrapped,
         state_cache,
         tmp_state_cache,
-        warped_image,
+        warped_image
     )
+
 
 
 # @ref: https://docs.opencv.org/4.x/d0/d74/md__build_4_x-contrib_docs-lin64_opencv_doc_tutorials_calib3d_usac.html

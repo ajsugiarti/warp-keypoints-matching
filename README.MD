@@ -5,5 +5,22 @@ The idea in this work is a combination between puppet warping and keypoints matc
 
 Image Matching Web UI, which contains compilation of several models for keypoint matching is used in this work. 
 
+# Usage
+The code `run.py` was written to wrap a set of image pairs from a CSV file. 
+The image pairs are `image0` which will be the reference image, and `image1` which will be warped to match `image0`.
+The CSV file should contain the following columns to work:
+| Column | Description |
+| --- | --- |
+| load_dir | Parent of the image folder. |
+| d_image0 | The image folder of image `image0`. This image will be the reference for warping. |
+| f_image0 | Filename of image `image0`. |
+| d_image1 | The image folder of image `image1`. This image will be warped. |
+| f_image1 | Filename of image `image1`. |
+| savedir | Location to save warped `image1`. |
+
+The `run.py` was still loosely using the return objects from the function `run_matching` from IMCUI, which includes model initialization. Hence, the model is ineffectively loaded for every image warping. 
+In the future, to make the run more efficient, a new function which is based on `run_matching` with the puppet-warping included within should be written.
+
+
 # Acknowledgement
 Part of this code is based on [Image Matching web UI](https://github.com/Vincentqyw/image-matching-webui/tree/main). This work also uses the [puppet-warp](https://github.com/mikecokina/puppet-warp) package.
