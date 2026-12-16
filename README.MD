@@ -10,8 +10,15 @@ Image Matching Web UI, which contains compilation of several models for keypoint
 # Requirements
 This code is based on [Image Matching web UI](https://github.com/Vincentqyw/image-matching-webui/tree/main) and [puppet-warp](https://github.com/mikecokina/puppet-warp) package.
 
-1. Install 'imcui' with pip.
-2. Install the latest version of puppet-warp (version 0.4.dev0) from git 
+1. Install `imcui` with pip. From Image matching web UI docs:
+```
+pip install imcui
+```
+2. Install the latest version of puppet-warp (version 0.4.dev0) from git. From puppet-warp docs:
+```
+pip install git+https://github.com/mikecokina/puppet-warp.git@dev
+```
+
 
 # Usage
 The code `run.py` was written to wrap a set of image pairs from a CSV file. 
