@@ -14,7 +14,7 @@ This code is based on [Image Matching web UI](https://github.com/Vincentqyw/imag
 ```
 pip install imcui
 ```
-2. Install the latest version of puppet-warp (version 0.4.dev0) from git. From puppet-warp docs:
+2. Install the latest version of `puppet-warp (version 0.4.dev0)` from git. From puppet-warp docs:
 ```
 pip install git+https://github.com/mikecokina/puppet-warp.git@dev
 ```
