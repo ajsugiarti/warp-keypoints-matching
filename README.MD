@@ -17,10 +17,14 @@ The CSV file should contain the following columns to work:
 | d_image1 | The image folder of image `image1`. This image will be warped. |
 | f_image1 | Filename of image `image1`. |
 | savedir | Location to save warped `image1`. |
+| bbox_* | Bounding box containing features in `image0`. |
+| bbox_*2 | Bounding box containing features in `image1`. |
 
-The `run.py` was still loosely using the return objects from the function `run_matching` from IMCUI, which includes model initialization. Hence, the model is ineffectively loaded for every image warping. 
+*(xmin, ymin, w, h)
+
+The `run.py` is still loosely using the return objects from the function `run_matching` from IMCUI, which includes model initialization. Hence, the matcher model is initialized and the weight is loaded everytime the script matchs a pair of images, which is ineffective.
 In the future, to make the run more efficient, a new function which is based on `run_matching` with the puppet-warping included within should be written.
 
 
 # Acknowledgement
-Part of this code is based on [Image Matching web UI](https://github.com/Vincentqyw/image-matching-webui/tree/main). This work also uses the [puppet-warp](https://github.com/mikecokina/puppet-warp) package.
+This code is based on [Image Matching web UI](https://github.com/Vincentqyw/image-matching-webui/tree/main). This work also uses the [puppet-warp](https://github.com/mikecokina/puppet-warp) package.

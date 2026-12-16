@@ -5,3 +5,5 @@ log.txt
 *.pkl
 *2.py
 see_image.py
+calculate*.py
+

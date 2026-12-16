@@ -91,7 +91,7 @@ elif tag == "ORI":
 match_setting_threshold = 0.1
 match_setting_max_keypoints = 1000
 detect_keypoints_threshold = 0.015
-matcher_list = "raco+lightglue"
+matcher_list = "LoMa-B"
 
 # load config for image matching to lookup matcher zoo
 config_path = "imcui_cfg.yaml"
@@ -100,10 +100,10 @@ matcher_zoo = get_matcher_zoo(cfg["matcher_zoo"])
 
 
 # load images
-load_dir = '../original/lung_exp'
+load_dir = '../../../Data/GLENDA_selected/no_pathology/v_2507_s_2606-2755'
 
-f_image0 = "pos1_132337_1/01353.png" # reference image
-f_image1 = "pos1_132337_1/01370.png" # would be transformed to match image0
+f_image0 = "f_2646.jpg" # reference image
+f_image1 = "f_2727.jpg" # would be transformed to match image0
 
 p_image0 = os.path.join(load_dir,f_image0)
 p_image1 = os.path.join(load_dir,f_image1)  
@@ -112,7 +112,7 @@ input_image0 = cv2.cvtColor(cv2.imread(p_image0), cv2.COLOR_BGR2RGB)
 input_image1 = cv2.cvtColor(cv2.imread(p_image1), cv2.COLOR_BGR2RGB)
 
 # make save directory
-savedir = '../puppet_warped/lung_exp'
+savedir = '../puppet_warped/glenda/LoMa-B'
 if not os.path.isdir(savedir):
     os.makedirs(savedir)
 
@@ -190,9 +190,9 @@ pre = arap_precompute(vertices=r1, faces=f1)
 # #use all points as control
 # control_pts = np.arange(0,len(mkpts1),dtype=int)
 
-
+#%%
 # use RANSAC confidence level to select control points
-CONFIDENCE_LEVEL = 0.6
+CONFIDENCE_LEVEL = 0.4
 
 if tag == "ORI":
     # === Initial attempt when new positions was extracted from image1 to warp image0 ===
@@ -250,8 +250,8 @@ axs[1].triplot(new_r1.T[0], new_r1.T[1], f1, lw=0.5)
 axs[1].plot(new_r1[control_pts,0], new_r1[control_pts,1], '*')
 axs[0].set_ylim(bottom=320,top=0)
 axs[1].set_ylim(bottom=320,top=0)
-axs[0].set_xlim(right=320,left=0)
-axs[1].set_xlim(right=320,left=0)
+axs[0].set_xlim(right=640,left=0)
+axs[1].set_xlim(right=640,left=0)
 axs[0].set_aspect('equal','box')
 axs[1].set_aspect('equal','box')
 axs[0].set_title('Mesh before warp')
@@ -286,3 +286,51 @@ ax[0].set_title('Image0')
 pred['ctrl_pts'] = control_pts
 pred['new_vertices'] = new_r1
 # np.savez(os.path.join(savedir,os.path.splitext(f_image1)[0],'match_pred.npz'),**pred)
+
+#%%
+fig,ax = plt.subplots(3,3,num=5)
+ax[0,1].imshow(input_image1)
+ax[0,2].imshow(image_t)
+ax[0,0].imshow(input_image0)
+
+ax[0,1].set_title('Original\nvalidation frame')
+ax[0,2].set_title('Warped\nvalidation frame')
+ax[0,0].set_title('Test frame')
+
+ax[1,2].axis('off')
+ax[2,0].axis('off')
+
+if tag == "ORI":
+    ax[1,0].imshow(input_image0)
+    # ax[1,0].triplot(mkpts0[:,0], mkpts0[:,1], tri0.simplices)
+    ax[1,0].plot(mmkpts0[:,0], mmkpts0[:,1], '*',color='g')
+    
+    ax[1,1].imshow(input_image1)
+    # ax[1,2].triplot(mkpts1[:,0], mkpts1[:,1], tri1.simplices)
+    ax[1,1].plot(mmkpts1[:,0], mmkpts1[:,1], '*',color='g')
+    
+else:
+    ax[1,0].imshow(input_image0)
+    # ax[1,0].triplot(mkpts0[:,0], mkpts0[:,1], tri0.simplices)
+    ax[1,0].plot(mkpts0[:,0], mkpts0[:,1], '*',color='g')
+    
+    ax[1,1].imshow(input_image1)
+    # ax[1,2].triplot(mkpts1[:,0], mkpts1[:,1], tri1.simplices)
+    ax[1,1].plot(mkpts1[:,0], mkpts1[:,1], '*',color='g')
+
+ax[1,0].set_title('Matched keypoints')
+ax[1,1].set_title('Matched keypoints')
+
+
+ax[2,1].triplot(r1.T[0], r1.T[1], f1, lw=0.5)
+ax[2,1].plot(r1[control_pts,0], r1[control_pts,1], '*')
+ax[2,2].triplot(new_r1.T[0], new_r1.T[1], f1, lw=0.5)
+ax[2,2].plot(new_r1[control_pts,0], new_r1[control_pts,1], '*')
+ax[2,1].set_ylim(bottom=320,top=0)
+ax[2,2].set_ylim(bottom=320,top=0)
+ax[2,1].set_xlim(right=640,left=0)
+ax[2,2].set_xlim(right=640,left=0)
+ax[2,1].set_aspect('equal','box')
+ax[2,2].set_aspect('equal','box')
+ax[2,1].set_title('Mesh before warp')
+ax[2,2].set_title('Mesh after warp')

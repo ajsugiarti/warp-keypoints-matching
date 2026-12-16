@@ -1,7 +1,9 @@
 """
 This script is taken from imcui.ui.utils.
-The function run_matching is modified by put comment on the "yield" function 
-to prevent the run_matching function becoming function generator.
+The function run_matching is modified by changing the last "yield" function to
+"return" and put the other "yield" functions as comment. This is to prevent the 
+run_matching function becoming function generator.
+The image warped using homography is also put in the return function. 
 
 """
 
@@ -13,7 +15,7 @@ import warnings
 from itertools import combinations
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple, Union
-from datasets import load_dataset
+# from datasets import load_dataset
 import spaces
 
 import cv2
@@ -32,11 +34,10 @@ from imcui.hloc import (
     match_dense,
     match_features,
     matchers,
-    DATASETS_REPO_ID,
 )
 from imcui.hloc.utils.base_model import dynamic_load
 from imcui.ui.viz import display_keypoints, display_matches, fig2im, plot_images
-from imcui.ui.modelcache import ARCSizeAwareModelCache as ModelCache
+from imcui.ui.modelcache import ModelCache
 from imcui.ui.utils import*
 
 warnings.simplefilter("ignore")
@@ -60,7 +61,8 @@ MATCHER_ZOO = None
 
 model_cache = ModelCache()
 
-
+# overwrite device 
+# DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 @spaces.GPU(duration=35)
 def run_matching(
