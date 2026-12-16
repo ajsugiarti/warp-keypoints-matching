@@ -1,3 +1,5 @@
+This dataset is part of a journal paper titled "Validation Pipeline for Deep Learning Inpainting of Specular Reflections in Endoscopic Imaging". The paper is currently under review.
+
 The puppet warping is a rigid deformation technique which is based on Delaunay triangulation. To use this deformation, some point within the triangular mesh have to be picked as "control points" and new positions of these control points in the later-to-be-transformed image must be provided. Hence, the new positions act as anchors for the deformation. 
 On the other hand, keypoints matching has been used to provide homography transformation matrix for aligning images of the same object taken from different point of view.
 
