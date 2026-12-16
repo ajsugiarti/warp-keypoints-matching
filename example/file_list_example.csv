@@ -1,0 +1,3 @@
+﻿ID,data,load_dir,d_image0,f_image0,d_image1,f_image1,savedir,bbox_xmin,bbox_ymin,bbox_w,bbox_h,bbox_xmin2,bbox_ymin2,bbox_w2,bbox_h2
+0,glenda,example/GLENDA_selected,v_2507_s_2606-2755,f_2646.jpg,v_2507_s_2606-2755,f_2727.jpg,result/{},180,160,60,40,172,80,96,64
+1,glenda,example/GLENDA_selected,v_4044_s_0-149,f_0101.jpg,v_4044_s_0-149,f_0000.jpg,result/{},265,295,45,40,160,185,40,40

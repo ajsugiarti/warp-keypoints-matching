@@ -7,9 +7,16 @@ The idea in this work is a combination between puppet warping and keypoints matc
 
 Image Matching Web UI, which contains compilation of several models for keypoint matching is used in this work. 
 
+# Requirements
+This code is based on [Image Matching web UI](https://github.com/Vincentqyw/image-matching-webui/tree/main) and [puppet-warp](https://github.com/mikecokina/puppet-warp) package.
+
+1. Install 'imcui' with pip.
+2. Install the latest version of puppet-warp (version 0.4.dev0) from git 
+
 # Usage
 The code `run.py` was written to wrap a set of image pairs from a CSV file. 
-The image pairs are `image0` which will be the reference image, and `image1` which will be warped to match `image0`.
+The image pairs are `image0` which will be the reference image, and `image1` which will be warped to match `image0`. Example of the CSV file and the image pairs are in folder [example](example).
+
 The CSV file should contain the following columns to work:
 | Column | Description |
 | --- | --- |
@@ -24,9 +31,17 @@ The CSV file should contain the following columns to work:
 
 *(xmin, ymin, w, h)
 
+## Demo using example
+Run the following
+
+```
+python -m run --run_mode all --matcher disk+lightglue
+```
+
 The `run.py` is still loosely using the return objects from the function `run_matching` from IMCUI, which includes model initialization. Hence, the matcher model is initialized and the weight is loaded everytime the script matchs a pair of images, which is ineffective.
 In the future, to make the run more efficient, a new function which is based on `run_matching` with the puppet-warping included within should be written.
 
 
 # Acknowledgement
 This code is based on [Image Matching web UI](https://github.com/Vincentqyw/image-matching-webui/tree/main). This work also uses the [puppet-warp](https://github.com/mikecokina/puppet-warp) package.
+Images in the example in this repo are from [GLENDA dataset](https://dl.acm.org/doi/abs/10.1007/978-3-030-37734-2_36).

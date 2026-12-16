@@ -243,7 +243,7 @@ def run_all(args):
     length = df.shape[0]
     
     
-    for i in range(25,length):
+    for i in range(length):
         ser = df.loc[i]
         match_image_list(ser,args.matcher)
     return
@@ -264,7 +264,7 @@ def test_one(args):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--input_csv', type=str, default='file_list/file_list_published.csv', help='Path to csv file of image and frame ID information.')
+    parser.add_argument('--input_csv', type=str, default='example/file_list_example.csv', help='Path to csv file of image and frame ID information.')
     parser.add_argument('--matcher', type=str, default='sift', help='matcher model for image matching')
     parser.add_argument('--run_mode', type=str, default='all', help="Use 'all' to match all image in csv, or 'single' for just one file.")
     parser.add_argument('--id', type=int, default=0, help="To be used with run_mode='single', ID of image from csv.")   
