@@ -38,8 +38,7 @@ MMKPTS0_KEY = "mmkeypoints0_orig"
 MMKPTS1_KEY = "mmkeypoints1_orig"
 CONFID_KEY = "mmconf"
 
-# use RANSAC confidence level to select control points
-CONFIDENCE_LEVEL = 0.3
+
 
 
   
@@ -268,8 +267,13 @@ def main():
     parser.add_argument('--matcher', type=str, default='sift', help='matcher model for image matching')
     parser.add_argument('--run_mode', type=str, default='all', help="Use 'all' to match all image in csv, or 'single' for just one file.")
     parser.add_argument('--id', type=int, default=0, help="To be used with run_mode='single', ID of image from csv.")   
+    parser.add_argument('--confid_lv', type=float, default=0.6, help="Minimum confidence level for matched keypoints to be selected as control points.")
     args = parser.parse_args()
 
+    # use confidence level to select control points
+    global CONFIDENCE_LEVEL
+    CONFIDENCE_LEVEL = 0.6
+     
     if args.run_mode =='all':
         run_all(args)
     elif args.run_mode =='single':
