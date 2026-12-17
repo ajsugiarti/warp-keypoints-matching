@@ -33,6 +33,10 @@ The CSV file should contain the following columns to work:
 | d_image1 | The image folder of image `image1`. This image will be warped. |
 | f_image1 | Filename of image `image1`. |
 | savedir | Location to save warped `image1`. |
+
+Optional columns used for visualization in the journal paper.
+| Column | Description |
+| --- | --- |
 | bbox_* | Bounding box containing features in `image0`. |
 | bbox_*2 | Bounding box containing features in `image1`. |
 
